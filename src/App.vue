@@ -1,8 +1,15 @@
+<script setup lang="ts">
+import { RouterLink } from 'vue-router';
+
+</script>
+
 <template>
   <div id="app">
     <nav>
       <router-link to="/">Home</router-link> |
-      <router-link to="/about">About</router-link>
+      <router-link to="/todo-list">To Do List</router-link> |
+      <router-link to="/issue-list">Issue List</router-link> |
+      <router-link to="/todos-issues">Todos Issues</router-link>
     </nav>
     <router-view/>
   </div>
