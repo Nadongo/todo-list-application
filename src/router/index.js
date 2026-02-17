@@ -3,7 +3,7 @@ import VueRouter from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import TodoList from '../views/TodoList.vue'
 import IssueList from '../views/IssueList.vue'
-import TodoIssues from '../views/TodoIssues.vue'
+import TodoIssues from '../views/TodosIssues.vue'
 
 
 

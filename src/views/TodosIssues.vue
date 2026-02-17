@@ -1,28 +1,24 @@
 <template>
   <div>
-    <h1>Todo List</h1>
+    <h1>todo list</h1>
     <form @submit.prevent="addTodo()">
       <el-input placeholder="todo" v-model="todo"></el-input>
     </form>
-
+    
     <el-row :gutter="12">
-      
-      <todo-item 
-        v-for="(t, index) in todos" 
-        :key="`todo-${index}`"
-        :todo="t"
-        :index="index"
-        @close="removeTodo"
-      ></todo-item>
+      <TodoItem 
+        v-for="(todo, index) in todos" 
+        :key="index" 
+        :todo="todo" 
+        @close="removeTodo(index)" 
+      />
 
-      <todo-item 
+      <TodoItem 
         v-for="(issue, index) in issues" 
-        :key="`issue-${issue.id}`"
-        :todo="issue.title"
-        :index="index"
-        @close="closeIssue"
-      ></todo-item>
-
+        :key="issue.id" 
+        :todo="issue.title" 
+        @close="closeIssue(index)" 
+      />
     </el-row>
   </div>
 </template>
@@ -38,7 +34,7 @@ const client = axios.create({
     'Accept': 'application/vnd.github.v3+json',
     'Content-Type': 'application/json',
   },
-});
+})
 
 export default {
   name: 'TodosIssues',
@@ -54,7 +50,6 @@ export default {
   },
   methods: {
     addTodo() {
-      if (!this.todo) return;
       this.todos.push(this.todo);
       this.todo = '';
     },
@@ -64,16 +59,16 @@ export default {
     closeIssue(index) {
       const target = this.issues[index];
       client.patch(`/issues/${target.number}`, {
-        state: 'closed'
-      })
-      .then(() => {
-        this.issues.splice(index, 1);
-      })
+          state: 'closed'
+        }, )
+        .then(() => {
+          this.issues.splice(index, 1);
+        })
     },
     getIssues() {
-      client.get('/issues')
+      client.get('issues')
         .then((res) => {
-          this.issues = res.data;
+          this.issues = res.data
         })
     }
   },
