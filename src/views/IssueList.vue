@@ -1,70 +1,69 @@
 <template>
   <div>
-    <h1>
-      issue list
-    </h1>
-    <el-button @click="getIssues()" type="success">
+    <h1>issue list</h1>
+
+    <el-button type="success" @click="getIssues">
       Get Issue
     </el-button>
+
     <el-row :gutter="12">
-      <el-col :key="issue.id" :span="12" v-for="issue in issues">
-        <el-card class="box-card" shadow="hover" style="margin: 5px 0;">
-          <el-row :gutter="12">
-            <el-col :span="21">
-              {{ issue.title }}
-            </el-col>
-            <el-col :span="3">
-              <el-button @click="closeIssue(issue.number)" circle="" icon="el-icon-check" type="success">
-              </el-button>
-            </el-col>
-          </el-row>
-        </el-card>
-      </el-col>
+      <TodoItem
+        v-for="(issue, index) in issues"
+        :key="'issue-' + issue.id"
+        :todo="issue.title"
+        :index="index"
+        @remove-todo-issue="closeIssue"
+      />
     </el-row>
   </div>
 </template>
+
 <script>
-import axios from "axios";
+import axios from 'axios'
+import TodoItem from '@/components/TodoItem.vue'
 
 const client = axios.create({
-  baseURL: `${process.env.VUE_APP_GITHUB_ENDPOINT}`,
+  baseURL: 'https://api.github.com/repos/Nadongo/todo-list-application',
   headers: {
-    Accept: "application/vnd.github.v3+json",
-    "Content-Type": "application/json",
-    Authorization: `token ${process.env.VUE_APP_GITHUB_TOKEN}`,
-  },
-});
+    Accept: 'application/vnd.github.v3+json',
+    Authorization: `token ${process.env.VUE_APP_GITHUB_TOKEN}`
+  }
+})
 
 export default {
-    name: 'IssueList',
-    data() {
-        return {
-            issues: []
-        }
-    },
-     methods: {
-        getIssues() {
-            client.get('/issues')
-                .then((res) => {
-                    this.issues = res.data;
-            })
-        },
+  name: 'IssueList',
+  components: { TodoItem },
 
-        closeIssue(number){
-            client.patch(`/issues/${number}`,
-                    {
-                        state: 'closed'
-                    },
-                )
-                .then(() => {
-                    this.issues.some((v, i) => {
-                        if(v.number == number) this.issues.splice(i, 1);
-                    })
-            })
-        }
-    },
-    created() {
-        this.getIssues();
+  data() {
+    return {
+      issues: []
     }
+  },
+
+  methods: {
+    getIssues() {
+      client.get('/issues')
+        .then(res => {
+          this.issues = res.data
+        })
+        .catch(err => console.error('GET ERROR:', err))
+    },
+
+    closeIssue(index) {
+      const issue = this.issues[index]
+
+      client.patch(`/issues/${issue.number}`, { state: 'closed' })
+        .then(() => {
+          this.issues.splice(index, 1)
+        })
+        .catch(err =>
+          console.error('PATCH ERROR:', err.response?.status, err.response?.data)
+        )
+    }
+  },
+
+  created() {
+    this.getIssues()
+  }
 }
 </script>

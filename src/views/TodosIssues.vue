@@ -2,50 +2,41 @@
   <div>
     <h1>todo list</h1>
 
-    <form @submit.prevent="addTodo()">
-      <el-input placeholder="todo" v-model="todo"></el-input>
+    <form @submit.prevent="addTodo">
+      <el-input placeholder="todo" v-model="todo" />
     </form>
 
     <el-row :gutter="12">
-      <!-- Todo Items -->
+      <!-- Todos -->
       <TodoItem
-        v-for="(todo, index) in todos"
-        :key="index"
-        :todo="todo"
+        v-for="(todoItem, index) in todos"
+        :key="'todo-' + index"
+        :todo="todoItem"
         :index="index"
-        @remove="removeTodo"
+        @remove-todo-issue="removeTodo"
       />
 
-      <!-- Issue Items -->
-      <el-col :key="issue.id" :span="12" v-for="(issue, index) in issues">
-        <el-card class="box-card" shadow="hover" style="margin: 5px 0;">
-          <el-row :gutter="12">
-            <el-col :span="21">{{ issue.title }}</el-col>
-            <el-col :span="3">
-              <el-button
-                @click="closeIssue(index)"
-                circle
-                icon="el-icon-check"
-                type="success"
-              ></el-button>
-            </el-col>
-          </el-row>
-        </el-card>
-      </el-col>
+      <!-- Issues -->
+      <TodoItem
+        v-for="(issue, index) in issues"
+        :key="'issue-' + issue.id"
+        :todo="issue.title"
+        :index="index"
+        @remove-todo-issue="closeIssue"
+      />
     </el-row>
   </div>
 </template>
 
 <script>
 import axios from 'axios'
-import TodoItem from '@/components/TodoItem'
+import TodoItem from '@/components/TodoItem.vue'
 
 const client = axios.create({
-  baseURL: `${process.env.VUE_APP_GITHUB_ENDPOINT}`,
+  baseURL: 'https://api.github.com/repos/Nadongo/todo-list-application',
   headers: {
-    Authorization: `token ${process.env.VUE_APP_GITHUB_TOKEN}`,
     Accept: 'application/vnd.github.v3+json',
-    'Content-Type': 'application/json'
+    Authorization: `token ${process.env.VUE_APP_GITHUB_TOKEN}`
   }
 })
 
@@ -63,8 +54,10 @@ export default {
 
   methods: {
     addTodo() {
-      this.todos.push(this.todo)
-      this.todo = ''
+      if (this.todo.trim()) {
+        this.todos.push(this.todo)
+        this.todo = ''
+      }
     },
 
     removeTodo(index) {
@@ -72,14 +65,23 @@ export default {
     },
 
     closeIssue(index) {
-      const target = this.issues[index]
-      client
-        .patch(`/issues/${target.number}`, { state: 'closed' })
-        .then(() => this.issues.splice(index, 1))
+      const issue = this.issues[index]
+
+      client.patch(`/issues/${issue.number}`, { state: 'closed' })
+        .then(() => {
+          this.issues.splice(index, 1)
+        })
+        .catch(err =>
+          console.error('PATCH ERROR:', err.response?.status, err.response?.data)
+        )
     },
 
     getIssues() {
-      client.get('issues').then(res => (this.issues = res.data))
+      client.get('/issues')
+        .then(res => {
+          this.issues = res.data
+        })
+        .catch(err => console.error('GET ERROR:', err))
     }
   },
 
